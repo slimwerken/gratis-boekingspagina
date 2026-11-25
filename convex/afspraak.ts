@@ -189,10 +189,15 @@ export const ruimOp = internalMutation({
 type Ctx = { runQuery: any; runMutation: any };
 
 async function bezetUitAgenda(ctx: Ctx, van: number, tot: number): Promise<Blok[]> {
-  const cache = await ctx.runQuery(internal.afspraak.cacheLees, {});
   const nu = Date.now();
+  // Het verleden is niet te boeken. De maandweergave vraagt vanaf de 1e van de maand;
+  // halverwege de maand werd het venster zo langer dan Google bij freeBusy toestaat
+  // (HTTP 400 timeRangeTooLong) en zag de bezoeker "De agenda is even niet bereikbaar".
+  van = Math.max(van, nu - UUR);
+  if (tot <= van) return [];
+  const cache = await ctx.runQuery(internal.afspraak.cacheLees, {});
   if (cache && cache.opgehaald_op > nu - CACHE_GELDIG_MS && cache.van <= van && cache.tot >= tot) return cache.bezet;
-  const cVan = Math.min(van, nu - UUR), cTot = Math.max(tot, nu + 70 * DAG);
+  const cVan = nu - UUR, cTot = Math.max(tot, nu + 70 * DAG);
   const bezet = await vrijBezet(ctx, cVan, cTot);
   await ctx.runMutation(internal.afspraak.cacheSchrijf, { van: cVan, tot: cTot, bezet });
   return bezet;

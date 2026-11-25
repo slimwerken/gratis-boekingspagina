@@ -9,7 +9,6 @@
     "pagina": "node scripts/bouw-pagina.mjs",
     "uitrollen": "node scripts/bouw-pagina.mjs && convex deploy -y",
     "koppel": "node scripts/koppel.mjs",
-    "controle": "node scripts/controle.mjs",
     "test": "vitest run"
   },
   "dependencies": {

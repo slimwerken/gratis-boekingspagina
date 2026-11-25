@@ -104,7 +104,7 @@ Uitleg: "Om met Convex te praten heb ik Node.js nodig, een gratis programma waar
 
 Uitleg: "Convex bewaart je afspraken en draait de pagina. Het gratis plan is ruim genoeg: een miljoen aanroepen per maand, en een boekingspagina gebruikt er hooguit een paar duizend." Bron: [docs.convex.dev, limits](https://docs.convex.dev/production/state/limits) en [convex.dev/pricing](https://www.convex.dev/pricing).
 
-1. Draai `npx convex login`. Er gaat een browser open. De gebruiker maakt een gratis account (met Google of GitHub) en klikt **Confirm**.
+1. Draai `npx convex login --login-flow poll --no-open`. Je krijgt een link en een code; laat de gebruiker die link openen, een gratis account maken (met Google of GitHub) en **Confirm** klikken. Een kale `npx convex login` en de vraag over de gebruiksvoorwaarden lopen vast in een terminal zonder invoer, zoals die van Claude Code; de voorwaarden accepteert de gebruiker daarna in het Convex-dashboard.
 2. Maak het project en de omgevingen aan:
    - `npx convex project create boekingspagina`
    - `npx convex deployment create dev/eerste --type dev --default --select` (een testomgeving, schrijft `.env.local`)
@@ -128,6 +128,7 @@ Laat de gebruiker [console.cloud.google.com](https://console.cloud.google.com) o
    - **Audience**: **External**
    - **Contact information**: het eigen adres
    - vink de User Data Policy aan, **Continue**, **Create**
+   - daarna, nog steeds bij **Branding**: vul **Application home page** en **Application privacy policy link** in (de eigen website en de privacypagina daarvan), en zet bij **Authorized domains** het domein van die website. Zonder deze twee links blijft **Publish app** in stap 5 grijs ("To publish your app, you must complete your configuration on the Branding page").
    Bron: [developers.google.com, Configure the OAuth consent screen](https://developers.google.com/workspace/guides/configure-oauth-consent).
 4. **Rechten.** **Data Access**, **Add or Remove Scopes**. Plak in "Manually add scopes" deze drie regels, klik **Add to table**, **Update**, **Save**:
    ```
@@ -171,6 +172,7 @@ Goed om te weten (vertel het): Microsoft laat een koppeling vervallen als hij 90
 
 1. Draai `node scripts/koppel.mjs sleutel`. Laat de gebruiker de sleutel in zijn wachtwoordmanager zetten. Uitleg: "Met deze sleutel zeg jij afspraken af of verzet je ze vanaf je telefoon. Je gast kan dat niet, die heeft alleen zijn eigen link."
 2. Mail. Standaard gaat de mail vanaf het eigen Gmail- of Outlook-adres (`mail.via: "agenda"`). Wil de gebruiker liever Resend (eigen domein, nette afzender als "afspraken@bedrijf.nl"): gratis tot 100 mails per dag. Zonder eigen domein mailt Resend alleen naar jezelf, dus dan is een domein verplicht. Bron: [resend.com/pricing](https://resend.com/pricing) en [resend.com, 403 error](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain). Zet dan `RESEND_API_KEY` met `npx convex env set --prod RESEND_API_KEY` (waarde via de invoer, niet in de opdrachtregel) en `mail.via: "resend"`.
+   Blijft het `mail.via: "agenda"` met Gmail, vraag dan op welk adres de meldingen van nieuwe boekingen moeten binnenkomen. Een mail van je Gmail aan datzelfde Gmail-adres zet Gmail alleen in Verzonden, dus de gebruiker ziet nieuwe boekingen dan niet binnenkomen. Zet een ander adres (werkadres, tweede inbox) in `mail.meldingen_naar`; leeg laten mag, dan gaan ze naar `eigenaar.email`.
 3. `npm run uitrollen`.
 4. `npx convex run --prod beheer:test` laat per soort zien hoeveel vrije tijden er de komende 30 dagen zijn. Nul? Dan klopt het rooster niet, of de agenda staat vol. Uitzoeken voor je verdergaat.
 

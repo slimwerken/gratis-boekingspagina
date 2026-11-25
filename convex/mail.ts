@@ -270,6 +270,7 @@ export async function stuurMail(
 /** Melding aan jezelf (nieuwe boeking, afzegging, verzetting, storing). */
 export async function meldMij(ctx: Ctx, onderwerp: string, tekst: string): Promise<void> {
   if (!instellingen.mail.meldingen_aan_mij) return;
-  const r = await stuurMail(ctx, instellingen.eigenaar.email, onderwerp, tekst, { platteTekst: true });
+  const naar = instellingen.mail.meldingen_naar?.trim() || instellingen.eigenaar.email;
+  const r = await stuurMail(ctx, naar, onderwerp, tekst, { platteTekst: true });
   if (!r.ok) console.warn("melding aan eigenaar mislukt", r.fout);
 }

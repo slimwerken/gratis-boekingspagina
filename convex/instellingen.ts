@@ -41,6 +41,11 @@ export const instellingen: Instellingen = {
     resend_afzender: "",
     herinnering_uren_vooraf: 24,
     meldingen_aan_mij: true,
+    // Meldingen van nieuwe boekingen naar een ander adres dan eigenaar.email.
+    // Nodig bij via "agenda" met Gmail: een mail van je Gmail aan datzelfde adres
+    // zet Gmail alleen in Verzonden, dus je ziet nieuwe boekingen niet binnenkomen.
+    // Leeg = eigenaar.email.
+    meldingen_naar: "",
   },
 
   // ── Hoe de pagina eruitziet ───────────────────────────────────────────────
@@ -135,7 +140,7 @@ export type Instellingen = {
   bedrijf: string;
   tijdzone: string;
   agenda: { aanbieder: "google" | "microsoft"; afspraak_in: string; bezet_uit: string[]; online_vergadering: boolean };
-  mail: { via: "agenda" | "resend" | "uit"; resend_afzender: string; herinnering_uren_vooraf: number; meldingen_aan_mij: boolean };
+  mail: { via: "agenda" | "resend" | "uit"; resend_afzender: string; herinnering_uren_vooraf: number; meldingen_aan_mij: boolean; meldingen_naar?: string };
   uiterlijk: { titel: string; intro: string; kleur_accent: string; kleur_tekst: string; kleur_achtergrond: string; logo_url: string; website: string };
   standaard: Regels;
   max_afspraken_per_dag?: number;

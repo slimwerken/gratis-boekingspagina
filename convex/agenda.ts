@@ -87,16 +87,22 @@ export async function vrijBezet(ctx: Ctx, van: number, tot: number): Promise<Blo
   const agendas = [A().afspraak_in || "primary", ...A().bezet_uit.filter((x) => x && x !== A().afspraak_in)];
   const uit: Blok[] = [];
   if (isGoogle()) {
-    const d = await aanroep(ctx, `${GCAL}/freeBusy`, {
-      method: "POST",
-      body: JSON.stringify({
-        timeMin: new Date(van).toISOString(), timeMax: new Date(tot).toISOString(),
-        items: agendas.map((id) => ({ id })),
-      }),
-    });
-    for (const [id, cal] of Object.entries((d?.calendars ?? {}) as Record<string, any>)) {
-      if (cal.errors?.length) console.warn(`vrij/bezet ${id}:`, JSON.stringify(cal.errors).slice(0, 200));
-      for (const b of cal.busy ?? []) uit.push({ start: Date.parse(b.start), einde: Date.parse(b.end) });
+    // Google weigert een freeBusy-venster dat te lang is (timeRangeTooLong). Knip het
+    // daarom in stukken van hooguit 60 dagen, zodat ook een hoge horizon_dagen werkt.
+    const STUK = 60 * 24 * 60 * 60 * 1000;
+    for (let s = van; s < tot; s += STUK) {
+      const e = Math.min(s + STUK, tot);
+      const d = await aanroep(ctx, `${GCAL}/freeBusy`, {
+        method: "POST",
+        body: JSON.stringify({
+          timeMin: new Date(s).toISOString(), timeMax: new Date(e).toISOString(),
+          items: agendas.map((id) => ({ id })),
+        }),
+      });
+      for (const [id, cal] of Object.entries((d?.calendars ?? {}) as Record<string, any>)) {
+        if (cal.errors?.length) console.warn(`vrij/bezet ${id}:`, JSON.stringify(cal.errors).slice(0, 200));
+        for (const b of cal.busy ?? []) uit.push({ start: Date.parse(b.start), einde: Date.parse(b.end) });
+      }
     }
   } else {
     for (const id of agendas) {
